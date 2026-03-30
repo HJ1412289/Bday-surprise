@@ -19,7 +19,6 @@
 
         #canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 1; display: none; }
 
-        /* BOX CENTERING ENGINE */
         .container { 
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
             display: flex; justify-content: center; align-items: center; 
@@ -46,16 +45,9 @@
         }
         .portrait-frame img { width: 100%; border-radius: 4px; display: block; }
 
-        /* SPECIALIST FIX FOR THE TALL FINALE IMAGE (1242x2208) */
-        #stage-15 .finale-frame { 
-            max-width: 340px; 
-            margin-bottom: 10px; 
-        }
-        #stage-15 .finale-frame img { 
-            max-height: 52vh; /* Perfect for both Laptop and Mobile */
-            width: auto; 
-            margin: 0 auto;
-        }
+        /* TALL FINALE IMAGE FIX (1242x2208) */
+        #stage-15 .finale-frame { max-width: 340px; margin-bottom: 10px; }
+        #stage-15 .finale-frame img { max-height: 52vh; width: auto; margin: 0 auto; }
 
         /* CAKE & CANDLES */
         .cake-img { width: 100%; max-width: 280px; border-radius: 15px; margin-bottom: 40px; }
@@ -74,7 +66,7 @@
         .msg-text { font-size: 1rem; line-height: 1.6; margin: 15px 0; color: var(--text); }
         #countdown { font-size: 5rem; font-weight: 800; color: var(--rose-gold); height: 100px; display: flex; align-items: center; }
 
-        /* OVERLAYS */
+        /* MODALS & OVERLAYS */
         .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:5000; justify-content:center; align-items:center; }
         .modal-content { background:white; padding:20px; border-radius:20px; width:90%; max-width:360px; text-align:center; color: var(--text); }
         #error-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 235, 238, 0.98); z-index: 2000; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
@@ -248,6 +240,16 @@
             { img: "assets/images/future5.jpeg", txt: "I see us walking happily into our new beginning. 🤍" }
         ];
 
+        // --- PRELOADER SYSTEM (FIXES 5-SECOND DELAY) ---
+        function preloadImages() {
+            const allImages = [
+                "assets/images/image0.jpeg", "assets/images/cake.jpeg", "assets/images/real_us.jpeg",
+                ...wishes.map(w => w.img), ...futures.map(f => f.img)
+            ];
+            allImages.forEach(src => { const img = new Image(); img.src = src; });
+        }
+        window.onload = preloadImages;
+
         let litCandles = 0, viewedHearts = new Set(), futureIdx = 0;
 
         function nextStage(cur, nxt) {
@@ -348,7 +350,7 @@
         }
         function nextFuture() { futureIdx++; updateFuture(); }
 
-        // EMITTER SYSTEM
+        // EMITTER
         const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
         let particles = [];
         function startEmitter() {
@@ -372,10 +374,7 @@
             }
             animate();
         }
-        window.addEventListener('resize', () => { 
-            canvas.width = window.innerWidth; 
-            canvas.height = window.innerHeight; 
-        });
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
     </script>
 </body>
 </html>
