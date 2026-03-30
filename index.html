@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Prettiest Girl ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --cream: #FFFDF5; --rose-gold: #E0A9A5; --text: #5D4037; --soft-pink: #FADADD; --error-red: #d32f2f; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body, html { 
+            height: 100%; width: 100%; 
+            background: #000; 
+            font-family: 'Montserrat', sans-serif; 
+            overflow: hidden; color: white; transition: background 1.5s ease;
+        }
+
+        #canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 1; display: none; }
+
+        /* BOX CENTERING ENGINE */
+        .container { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            display: flex; justify-content: center; align-items: center; 
+            z-index: 10; text-align: center; 
+        }
+
+        .stage { 
+            display: none; 
+            width: 90%; max-width: 450px; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        .active { display: flex !important; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* PORTRAIT FRAMES */
+        .portrait-frame { 
+            width: 100%; max-width: 320px; margin-bottom: 20px; 
+            background: white; padding: 10px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .portrait-frame img { width: 100%; border-radius: 4px; display: block; }
+
+        /* SPECIALIST FIX FOR THE TALL FINALE IMAGE (1242x2208) */
+        #stage-15 .finale-frame { 
+            max-width: 340px; 
+            margin-bottom: 10px; 
+        }
+        #stage-15 .finale-frame img { 
+            max-height: 52vh; /* Perfect for both Laptop and Mobile */
+            width: auto; 
+            margin: 0 auto;
+        }
+
+        /* CAKE & CANDLES */
+        .cake-img { width: 100%; max-width: 280px; border-radius: 15px; margin-bottom: 40px; }
+        .candle-box { display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; }
+        .candle { font-size: 2.8rem; cursor: pointer; filter: grayscale(1); transition: 0.3s; }
+        .lit { filter: grayscale(0) drop-shadow(0 0 15px orange); transform: scale(1.1); }
+
+        /* BUTTONS */
+        .btn { 
+            background: var(--rose-gold); color: white; border: none; padding: 16px 32px; 
+            border-radius: 50px; font-weight: 700; font-size: 0.9rem; cursor: pointer; width: 100%; 
+            max-width: 280px; margin: 10px auto; text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(224, 169, 165, 0.4);
+        }
+
+        .msg-text { font-size: 1rem; line-height: 1.6; margin: 15px 0; color: var(--text); }
+        #countdown { font-size: 5rem; font-weight: 800; color: var(--rose-gold); height: 100px; display: flex; align-items: center; }
+
+        /* OVERLAYS */
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:5000; justify-content:center; align-items:center; }
+        .modal-content { background:white; padding:20px; border-radius:20px; width:90%; max-width:360px; text-align:center; color: var(--text); }
+        #error-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 235, 238, 0.98); z-index: 2000; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .bubble { display: none; background: #fff; color: var(--text); padding: 10px; border-radius: 10px; margin-top: 10px; font-weight: bold; border: 2px solid var(--rose-gold); }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="container">
+        <div id="stage-1" class="stage active">
+            <h1>This is for the most special person in this world.</h1>
+            <button class="btn" onclick="goToStage2()">Tap to see that person ✨</button>
+        </div>
+
+        <div id="stage-2" class="stage">
+            <h1 id="stage-2-text">That special person is you only ❤️</h1>
+            <button id="stage-2-btn" class="btn" onclick="triggerWait()">Continue the surprise ✨</button>
+        </div>
+
+        <div id="stage-3" class="stage">
+            <p style="color: var(--rose-gold); font-weight: 800;">QUESTION 1</p>
+            <h2 style="color: var(--text);">What should I call you from now on? 🤔</h2>
+            <button class="btn" onclick="showBubble('q1-bubble')">Pooja ji 😒</button>
+            <button class="btn" onclick="nextStage(3, 4)">Anything that you love ❤️</button>
+            <div id="q1-bubble" class="bubble">Wrong answer! 😜</div>
+        </div>
+
+        <div id="stage-4" class="stage">
+            <p style="color: var(--rose-gold); font-weight: 800;">QUESTION 2</p>
+            <h2 style="color: var(--text);">Do you know you are the prettiest girl in this world? 🌎✨</h2>
+            <button class="btn" onclick="nextStage(4, 5)">Yes! 💅</button>
+            <button class="btn" style="background: white; color: var(--text);" onclick="showBubble('q2-bubble')">No... 🙈</button>
+            <div id="q2-bubble" class="bubble">Don't be shy! My heart says yes. ❤️</div>
+        </div>
+
+        <div id="stage-5" class="stage">
+            <p style="color: var(--rose-gold); font-weight: 800;">QUESTION 3</p>
+            <h2 style="color: var(--text);">Most important question:<br>Do you really love me? 😎</h2>
+            <button id="love-yes" class="btn" onclick="confirmLove()">Yes! ❤️</button>
+            <button id="love-no" class="btn" style="background: #ccc;" onclick="triggerTrap()">No</button>
+        </div>
+
+        <div id="stage-victory" class="stage">
+            <h1 style="color: var(--text);">Congratulations! 🏆✨</h1>
+            <p class="msg-text">You answered all questions correctly. Now you can see the surprise...</p>
+            <button class="btn" onclick="startSurprise()">Continue ❤️</button>
+        </div>
+
+        <div id="stage-6" class="stage">
+            <div class="portrait-frame"><img src="assets/images/image0.jpeg"></div>
+            <h2 style="color: var(--text);">I know you love me, and I love you soo much my love ❤️❤️</h2>
+            <button class="btn" onclick="nextStage(6, 7)">Next ✨</button>
+        </div>
+
+        <div id="stage-7" class="stage">
+            <h2 style="color: var(--text);">Let's cut the cake first then we'll see some special cute things... 🎂✨</h2>
+            <button class="btn" onclick="nextStage(7, 8)">Let's see the cake 🍰</button>
+        </div>
+
+        <div id="stage-8" class="stage">
+            <img src="assets/images/cake.jpeg" class="cake-img">
+            <div class="candle-box">
+                <span class="candle" onclick="lightCandle(this)">🕯️</span>
+                <span class="candle" onclick="lightCandle(this)">🕯️</span>
+                <span class="candle" onclick="lightCandle(this)">🕯️</span>
+                <span class="candle" onclick="lightCandle(this)">🕯️</span>
+                <span class="candle" onclick="lightCandle(this)">🕯️</span>
+            </div>
+            <p id="cake-msg" class="msg-text">Tap each candle to light them up ✨</p>
+            <div id="countdown"></div>
+        </div>
+
+        <div id="stage-9" class="stage">
+            <h2 style="color: var(--text);">You wished... but I already know what you wished for. 😉❤️</h2>
+            <button class="btn" onclick="nextStage(9, 10)">Tap to see if I'm right ✨</button>
+        </div>
+
+        <div id="stage-10" class="stage">
+            <h2 style="color: var(--text); margin-bottom: 30px;">Tap each heart to know the wishes.</h2>
+            <div style="display: flex; justify-content: space-around; width: 100%;">
+                <span onclick="openWish(0)" style="font-size: 2.8rem; cursor:pointer;">💖</span>
+                <span onclick="openWish(1)" style="font-size: 2.8rem; cursor:pointer;">💖</span>
+                <span onclick="openWish(2)" style="font-size: 2.8rem; cursor:pointer;">💖</span>
+                <span onclick="openWish(3)" style="font-size: 2.8rem; cursor:pointer;">💖</span>
+                <span onclick="openWish(4)" style="font-size: 2.8rem; cursor:pointer;">💖</span>
+            </div>
+            <button id="wish-continue" class="btn" style="display:none; margin-top:40px;" onclick="nextStage(10, 11)">Continue ❤️</button>
+        </div>
+
+        <div id="stage-11" class="stage">
+            <h2 style="color: var(--text);">Now I know your wishes... and I promise to complete all your wishes! ❤️✨</h2>
+            <p class="msg-text">But... I also wished something. Do you want to know my wish? 🥺</p>
+            <button class="btn" onclick="nextStage(11, 12)">Tap to know my wish ✨</button>
+        </div>
+
+        <div id="stage-12" class="stage">
+            <div id="heart-trigger" onclick="revealWishText()" style="cursor:pointer;">
+                <div style="font-size: 140px; color: #d32f2f; animation: pulse 1.5s infinite;">❤️</div>
+                <p style="color: var(--text); font-weight: 700;">Tap my heart ❤️✨</p>
+            </div>
+            <div id="my-wish-box" style="display:none; background:white; padding:20px; border-radius:20px; border: 2px solid var(--rose-gold);">
+                <p class="msg-text" style="text-align: left;">"My only wish is to always be the reason behind your smile. 😊 I promise to hold your hand through everything and make you feel like the luckiest girl every single day. You are my world and my greatest blessing. Happy Birthday, my prettiest girl! I love you infinity. ❤️😘"</p>
+                <button class="btn" onclick="sendHug()">Send a virtual hug 🫂</button>
+            </div>
+        </div>
+
+        <div id="stage-13" class="stage">
+            <h2 style="color: var(--text);">One last thing... do you want to see our future? 🥺</h2>
+            <button class="btn" onclick="startFuture()">Yes! ❤️</button>
+        </div>
+
+        <div id="stage-14" class="stage">
+            <div class="portrait-frame"><img id="future-img" src=""></div>
+            <p id="future-text" class="msg-text" style="font-weight: 700;"></p>
+            <button id="future-btn" class="btn" onclick="nextFuture()">Next Vision ✨</button>
+        </div>
+
+        <div id="stage-fake-end" class="stage">
+            <h2 style="color: var(--text);">Wait... you thought that was it? 🤨</h2>
+            <p class="msg-text">I saved the most special thing for the very last.</p>
+            <button class="btn" onclick="nextStage('fake-end', 15)">The Most Special Memory ✨</button>
+        </div>
+
+        <div id="stage-15" class="stage">
+            <div class="portrait-frame finale-frame"><img src="assets/images/real_us.jpeg"></div>
+            <h2 style="color: var(--text);">Our First Memory... ❤️</h2>
+            <p class="msg-text" style="text-align: left; font-size: 0.9rem;">
+                I still remember the butterflies I felt during this moment... This was the first memory we ever captured together. It’s my absolute promise that I will always be right here, holding you close, just like this. We'll create infinite memories together. You are my safe place, my world, and my home. <br><br>
+                <b>I have a small request: please never leave me. We’ve already done the hardest part—finding each other among billions of people. Now, let’s do the easiest part—never losing each other. I'll love you till my last breath, and trust me on this. ❤️😘</b>
+            </p>
+            <button class="btn" onclick="location.reload()">Replay the Magic ✨</button>
+        </div>
+    </div>
+
+    <div id="error-overlay">
+        <h1 style="color: var(--error-red);">ERROR: You are lying! 😒🚩</h1>
+        <h2 style="color: var(--text);">I know you love me...</h2>
+        <button class="btn" onclick="closeTrap()">Choose Again! 🙄</button>
+    </div>
+
+    <div id="hug-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(250, 218, 221, 0.95); z-index:3000; flex-direction:column; justify-content:center; align-items:center;">
+        <span style="font-size: 5rem;">🫂</span>
+        <h1 style="color: var(--text); margin-top: 20px;">HUG SENT!</h1>
+        <p style="color: var(--text); font-weight: 600;">I am holding you very, very tight. ❤️</p>
+    </div>
+
+    <div id="wishModal" class="modal">
+        <div class="modal-content">
+            <img id="modalImg" style="width:100%; border-radius:15px; margin-bottom:15px;">
+            <p id="modalTxt" class="msg-text" style="font-weight: 700;"></p>
+            <button class="btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const wishes = [
+            { img: "assets/images/image6.jpeg", txt: "I wish to never grow up as long as I'm with you. 🎡" },
+            { img: "assets/images/image9.jpeg", txt: "I wish for our life to stay this colorful and bright forever. 🎨" },
+            { img: "assets/images/image10.jpeg", txt: "I wish to always feel this safe and loved in your arms. ☔" },
+            { img: "assets/images/image11.jpeg", txt: "I wish for our hearts to stay connected like this, no matter what. 📞" },
+            { img: "assets/images/image5.jpeg", txt: "I wish to spend every single one of my birthdays by your side. 💍" }
+        ];
+
+        const futures = [
+            { img: "assets/images/future1.jpeg", txt: "Traveling the world and catching every sunset together. 🌊" },
+            { img: "assets/images/future2.jpeg", txt: "A life filled with the warmth of tradition and family. 💛" },
+            { img: "assets/images/future3.jpeg", txt: "Never stop dancing through all of life's moments. 💃" },
+            { img: "assets/images/future4.jpeg", txt: "The beautiful moment we decide on 'Forever'. 🏛️" },
+            { img: "assets/images/future5.jpeg", txt: "I see us walking happily into our new beginning. 🤍" }
+        ];
+
+        let litCandles = 0, viewedHearts = new Set(), futureIdx = 0;
+
+        function nextStage(cur, nxt) {
+            document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+            document.getElementById(`stage-${nxt}`).classList.add('active');
+        }
+
+        function goToStage2() {
+            document.body.style.background = "linear-gradient(135deg, var(--cream) 0%, #F7E1E1 100%)";
+            document.body.style.color = "var(--text)";
+            nextStage(1, 2);
+        }
+
+        function triggerWait() {
+            document.getElementById('stage-2-text').innerHTML = "But Wait! 🛑<br>You have to answer few questions first...";
+            const btn = document.getElementById('stage-2-btn');
+            btn.innerText = "Are you ready? 💅";
+            btn.onclick = () => nextStage(2, 3);
+        }
+
+        function showBubble(id) {
+            const b = document.getElementById(id);
+            b.style.display = "block";
+            setTimeout(() => b.style.display = "none", 2000);
+        }
+
+        function triggerTrap() { document.getElementById('error-overlay').style.display = 'flex'; }
+        function closeTrap() {
+            document.getElementById('error-overlay').style.display = 'none';
+            document.getElementById('love-no').innerText = "Obviously! 🙈";
+            document.getElementById('love-no').onclick = confirmLove;
+            document.getElementById('love-no').style.background = "var(--rose-gold)";
+        }
+        function confirmLove() { nextStage(5, 'victory'); }
+
+        function startSurprise() {
+            document.getElementById('canvas').style.display = 'block';
+            startEmitter();
+            nextStage('victory', 6);
+        }
+
+        function lightCandle(el) {
+            if(!el.classList.contains('lit')) {
+                el.classList.add('lit');
+                litCandles++;
+                if(litCandles === 5) {
+                    document.getElementById('cake-msg').innerText = "Now make a wish... and blow! 🌬️";
+                    setTimeout(startCountdown, 1000);
+                }
+            }
+        }
+
+        function startCountdown() {
+            let count = 5;
+            const display = document.getElementById('countdown');
+            const timer = setInterval(() => {
+                display.innerText = count;
+                const candles = document.querySelectorAll('.candle');
+                if(count > 0) candles[5 - count].style.opacity = '0.1';
+                count--;
+                if(count < -1) { 
+                    clearInterval(timer);
+                    nextStage(8, 9);
+                }
+            }, 1000);
+        }
+
+        function openWish(i) {
+            document.getElementById('modalImg').src = wishes[i].img;
+            document.getElementById('modalTxt').innerText = wishes[i].txt;
+            document.getElementById('wishModal').style.display = 'flex';
+            viewedHearts.add(i);
+            if(viewedHearts.size === 5) document.getElementById('wish-continue').style.display = 'block';
+        }
+        function closeModal() { document.getElementById('wishModal').style.display = 'none'; }
+
+        function revealWishText() {
+            document.getElementById('heart-trigger').style.display = 'none';
+            document.getElementById('my-wish-box').style.display = 'block';
+        }
+
+        function sendHug() {
+            document.getElementById('hug-overlay').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('hug-overlay').style.display = 'none';
+                nextStage(12, 13);
+            }, 2500);
+        }
+
+        function startFuture() { futureIdx = 0; updateFuture(); nextStage(13, 14); }
+        function updateFuture() {
+            document.getElementById('future-img').src = futures[futureIdx].img;
+            document.getElementById('future-text').innerText = futures[futureIdx].txt;
+            if(futureIdx === 4) {
+                document.getElementById('future-btn').innerText = "Hope you liked your surprise! ❤️";
+                document.getElementById('future-btn').onclick = () => nextStage(14, 'fake-end');
+            }
+        }
+        function nextFuture() { futureIdx++; updateFuture(); }
+
+        // EMITTER SYSTEM
+        const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
+        let particles = [];
+        function startEmitter() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            function animate() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                if(particles.length < 35) {
+                    particles.push({
+                        x: Math.random() * canvas.width, y: canvas.height + 50,
+                        v: Math.random() * 1.2 + 0.5, s: Math.random() * 20 + 15,
+                        char: Math.random() > 0.5 ? '❤️' : '🎈'
+                    });
+                }
+                particles.forEach((p, i) => {
+                    p.y -= p.v; p.x += Math.sin(p.y / 60) * 0.5;
+                    ctx.font = `${p.s}px serif`;
+                    ctx.fillText(p.char, p.x, p.y);
+                    if(p.y < -50) particles.splice(i, 1);
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+        window.addEventListener('resize', () => { 
+            canvas.width = window.innerWidth; 
+            canvas.height = window.innerHeight; 
+        });
+    </script>
+</body>
+</html>
